@@ -1,6 +1,8 @@
 package sh.sit.plp.color
 
+import com.mojang.brigadier.LiteralMessage
 import com.mojang.brigadier.StringReader
+import com.mojang.brigadier.exceptions.DynamicCommandExceptionType
 import com.mojang.brigadier.arguments.ArgumentType
 import com.mojang.brigadier.context.CommandContext
 import com.mojang.brigadier.suggestion.SuggestionProvider
@@ -9,10 +11,15 @@ import com.mojang.brigadier.suggestion.SuggestionsBuilder
 import net.minecraft.commands.SharedSuggestionProvider
 import net.minecraft.commands.synchronization.SingletonArgumentInfo
 import net.minecraft.ChatFormatting
+import net.minecraft.network.chat.TextColor
 import java.util.concurrent.CompletableFuture
 
 class ColorArgumentType : ArgumentType<Int> {
     companion object {
+        private val ERROR_INVALID_VALUE = DynamicCommandExceptionType { value ->
+            LiteralMessage("Invalid color: $value")
+        }
+
         @JvmField
         val SERIALIZER = SingletonArgumentInfo.contextFree(::ColorArgumentType)
 
@@ -29,21 +36,11 @@ class ColorArgumentType : ArgumentType<Int> {
         } else {
             reader.readUnquotedString()
         }
-        val formatting = ChatFormatting.getByName(string)
-
-        return if (formatting != null && formatting.isColor) {
-            formatting.color!!
-        } else if (string.startsWith('#') && string.length == 7) {
-            try {
-                string.substring(1).toInt(16)
-            } catch (_: NumberFormatException) {
-                throw net.minecraft.commands.arguments.ColorArgument
-                    .ERROR_INVALID_VALUE.createWithContext(reader, string)
-            }
-        } else {
-            throw net.minecraft.commands.arguments.ColorArgument
-                .ERROR_INVALID_VALUE.createWithContext(reader, string)
+        val result = TextColor.parseColor(string).result()
+        if (result.isPresent) {
+            return result.get().value
         }
+        throw ERROR_INVALID_VALUE.createWithContext(reader, string)
     }
 
     override fun <S> listSuggestions(
@@ -59,7 +56,7 @@ class ColorArgumentType : ArgumentType<Int> {
             }
         }
 
-        val colorNames = ChatFormatting.getNames(true, false)
+        val colorNames = ChatFormatting.values().take(16).map { it.name.lowercase() }
         return SharedSuggestionProvider.suggest(colorNames, builder)
     }
 }

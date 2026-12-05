@@ -35,8 +35,8 @@ public class CommandTreeS2CPacketArgumentNodeMixin {
     void beforeWrite(FriendlyByteBuf buf, CallbackInfo ci) {
         if (this.argumentType.type() == ColorArgumentType.SERIALIZER) {
             this.suggestionId = Identifier.fromNamespaceAndPath(PlayerLocatorPlus.MOD_ID, "color");
-            this.argumentType = ArgumentTypeInfos.byClass(net.minecraft.commands.arguments.ColorArgument.color())
-                    .unpack(net.minecraft.commands.arguments.ColorArgument.color());
+            this.argumentType = ArgumentTypeInfos.byClass(net.minecraft.commands.arguments.TeamColorArgument.teamColor())
+                    .unpack(net.minecraft.commands.arguments.TeamColorArgument.teamColor());
         }
     }
 }
