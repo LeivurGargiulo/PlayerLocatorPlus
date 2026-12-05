@@ -150,9 +150,6 @@ object PlayerLocatorPlusClient : ClientModInitializer {
         val x = context.guiWidth() / 2 - 91
         val y = context.guiHeight() - 32 + 3
 
-        // a fresh stratum is always composited above everything drawn before it (vanilla XP bar, other HUD mods)
-        context.nextStratum()
-
         val barRendered = player.jumpableVehicle() != null || interactionManager.hasExperience()
         if (!barRendered) {
             context.blitSprite(RenderPipelines.GUI_TEXTURED, EXPERIENCE_BAR_BACKGROUND_TEXTURE, x, y, barWidth, 5)
