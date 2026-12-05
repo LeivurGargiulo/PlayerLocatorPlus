@@ -71,15 +71,12 @@ public class GuiMixin {
         }
     }
 
-    // since 26.3 vanilla draws the bar background, then the level text, and only then the bar fill,
-    // so our markers have to be drawn after the fill to stay on top of it
+    // since 26.3 vanilla draws the bar background, then the level text, and only then the bar fill.
+    // we draw the markers at the very end of the hotbar/decorations pass so that they stay on top of
+    // the fill, even when other HUD mods wrap or replace the vanilla bar call
     @Inject(
         method = "extractHotbarAndDecorations",
-        at = @At(
-            value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/contextualbar/ContextualBar;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V",
-            shift = At.Shift.AFTER
-        )
+        at = @At(value = "RETURN")
     )
     private void afterRenderContextualBar(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         PlayerLocatorPlusClient.INSTANCE.render(graphics, deltaTracker);
