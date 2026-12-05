@@ -6,6 +6,9 @@ import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.effect.MobEffects
 import net.minecraft.server.MinecraftServer
 import net.minecraft.server.level.ServerPlayer
+import net.minecraft.server.level.ServerLevel
+import net.minecraft.world.entity.npc.wanderingtrader.WanderingTrader
+import net.minecraft.world.level.entity.EntityTypeTest
 import net.minecraft.world.phys.Vec3
 import net.minecraft.world.level.Level
 import org.joml.Vector3f
@@ -26,6 +29,7 @@ object BarUpdater {
         val color: Int,
     ) {
         constructor(player: ServerPlayer) : this(player.position(), player.level(), calculateColor(player))
+        constructor(trader: WanderingTrader) : this(trader.position(), trader.level(), config.wanderingTraderColor)
 
         companion object {
             fun calculateColor(player: ServerPlayer): Int {
@@ -64,11 +68,22 @@ object BarUpdater {
             calculateRelativeLocation(it.uuid, StoredPlayerPosition(player), StoredPlayerPosition(it))
         }
 
+        val traderPositions = if (config.showWanderingTraders) {
+            (player.level() as? ServerLevel)?.let { getTraders(it) }.orEmpty().mapNotNull {
+                val distance = player.position().distanceTo(it.position()).toFloat()
+                if (config.maxDistance != 0 && distance > config.maxDistance) return@mapNotNull null
+
+                calculateRelativeLocation(it.uuid, StoredPlayerPosition(player), StoredPlayerPosition(it))
+            }
+        } else {
+            emptyList()
+        }
+
         ServerPlayNetworking.send(
             player,
             PlayerLocationsS2CPayload(
                 locationUpdates = if (config.enabled) {
-                    relativePositions
+                    relativePositions + traderPositions
                 } else {
                     listOf()
                 },
@@ -171,8 +186,18 @@ object BarUpdater {
         previousPositions = currentPositions
     }
 
+    private fun getTraders(level: ServerLevel): List<WanderingTrader> {
+        return level.getEntities(EntityTypeTest.forClass(WanderingTrader::class.java)) { it.isAlive }
+    }
+
     private fun getPositions(server: MinecraftServer): Map<UUID, StoredPlayerPosition> {
-        return server.playerList.players
+        val traders = if (config.showWanderingTraders) {
+            server.allLevels.flatMap { getTraders(it) }.associate { it.uuid to StoredPlayerPosition(it) }
+        } else {
+            emptyMap()
+        }
+
+        return traders + server.playerList.players
             .filterNot {
                 (config.sneakingHides && it.isShiftKeyDown) ||
                 (config.pumpkinHides && !LivingEntity.PLAYER_NOT_WEARING_DISGUISE_ITEM.test(it)) ||

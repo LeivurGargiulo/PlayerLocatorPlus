@@ -31,6 +31,8 @@ class ModConfig : ConfigData {
     @ConfigEntry.Gui.Tooltip
     var mobHeadsHide = true
     var invisibilityHides = true
+    @ConfigEntry.Gui.Tooltip
+    var showWanderingTraders = true
 
     @ConfigEntry.Category("style")
     @ConfigEntry.Gui.Tooltip
@@ -77,6 +79,10 @@ class ModConfig : ConfigData {
     @ConfigEntry.Gui.Tooltip
     @TomlInteger(IntegerRepresentation.HEX)
     var constantColor = 0xFFFFFF
+    @ConfigEntry.Category("color")
+    @ConfigEntry.ColorPicker
+    @TomlInteger(IntegerRepresentation.HEX)
+    var wanderingTraderColor = 0x4DA6FF
 
     @ConfigEntry.Category("vanilla")
     var showVanillaWaypoints = true
