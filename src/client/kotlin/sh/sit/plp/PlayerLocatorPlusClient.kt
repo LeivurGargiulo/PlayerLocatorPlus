@@ -212,11 +212,13 @@ object PlayerLocatorPlusClient : ClientModInitializer {
             val color = (opacity shl 24) or (position.color and 0xFFFFFF)
 
             // store marker information for name plaque rendering later
-            if (playerListEntry != null && config.showNamesOnTab) {
+            // non-player markers (e.g. wandering traders) use the entity's name when it is loaded
+            val markerName = playerListEntry?.profile?.name ?: playerMarker?.name?.string
+            if (markerName != null && config.showNamesOnTab) {
                 namePlaques.add(
                     NamePlaque(
                         x = markX,
-                        playerName = playerListEntry.profile.name,
+                        playerName = markerName,
                         progress = progress
                     )
                 )

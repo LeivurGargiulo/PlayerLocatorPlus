@@ -54,8 +54,6 @@ public class GuiMixin {
         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;hasExperience()Z")
     )
     private void beforeRenderExperienceLevel(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
-        PlayerLocatorPlusClient.INSTANCE.render(graphics, deltaTracker);
-
         float offset = PlayerLocatorPlusClient.INSTANCE.getCurrentHudOffset();
         if (offset > 0) {
             graphics.pose().pushMatrix();
@@ -71,6 +69,20 @@ public class GuiMixin {
         if (PlayerLocatorPlusClient.INSTANCE.getCurrentHudOffset() > 0) {
             graphics.pose().popMatrix();
         }
+    }
+
+    // since 26.3 vanilla draws the bar background, then the level text, and only then the bar fill,
+    // so our markers have to be drawn after the fill to stay on top of it
+    @Inject(
+        method = "extractHotbarAndDecorations",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/contextualbar/ContextualBar;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V",
+            shift = At.Shift.AFTER
+        )
+    )
+    private void afterRenderContextualBar(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+        PlayerLocatorPlusClient.INSTANCE.render(graphics, deltaTracker);
     }
 
     @Inject(
