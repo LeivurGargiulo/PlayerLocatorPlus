@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
 import net.minecraft.server.players.PlayerList
 import net.minecraft.world.InteractionResult
+import sh.sit.plp.BarUpdater
 import sh.sit.plp.PlayerLocatorPlus
 import sh.sit.plp.network.ModConfigS2CPayload
 
@@ -62,13 +63,23 @@ object ConfigManager {
 
         if (!config.sendServerConfig) {
             PlayerLocatorPlus.logger.info("server config reloaded")
+            resendMarkers()
             return
         }
         for (player in playerManager?.players ?: emptyList()) {
             ServerPlayNetworking.send(player, ModConfigS2CPayload(config))
         }
+        resendMarkers()
 
         PlayerLocatorPlus.logger.info("server config reloaded and resent to clients")
+    }
+
+    /** A changed max distance (or hiding rule) has to take effect now, not only for markers that change later. */
+    private fun resendMarkers() {
+        val players = playerManager?.players ?: return
+        for (player in players) {
+            BarUpdater.fullResend(player)
+        }
     }
 
     fun getConfig(): ModConfig {

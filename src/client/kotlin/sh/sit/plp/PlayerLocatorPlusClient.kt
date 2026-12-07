@@ -403,6 +403,14 @@ object PlayerLocatorPlusClient : ClientModInitializer {
             ).normalize()
 
             var distance = waypoint.distanceSquared(client.cameraEntity!!)
+            // The "Maximum player distance" setting also has to hide vanilla locator waypoints, which the server
+            // sends on its own at any range. Vanilla reports +infinity beyond 322 blocks, which is farther than any
+            // limit up to that, and unknown for bigger limits (those keep the waypoint).
+            val maxDistance = config.maxDistance
+            if (maxDistance != 0) {
+                val farAway = if (distance == Double.POSITIVE_INFINITY) maxDistance <= 322 else distance > maxDistance.toDouble() * maxDistance
+                if (farAway) return@forEachWaypoint
+            }
             if (distance == Double.POSITIVE_INFINITY) {
                 // vanilla thinks the distance is +infinity when the waypoint is >322 blocks away
                 // 110224 = 332^2
