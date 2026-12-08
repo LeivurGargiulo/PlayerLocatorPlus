@@ -6,7 +6,7 @@
 
 Track other players' locations on your experience bar like a compass!
 
-<img alt="Requires Cloth Config API" height="56" src="https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/requires/cloth-config-api_vector.svg"> <img alt="Requires Fabric API" height="56" src="https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/requires/fabric-api_vector.svg"> <img alt="Requires Fabric Langauge Kotlin" height="56" src="requires_kotlin.svg">
+**Requires Fabric API.** Everything else is optional: [Cloth Config](https://modrinth.com/mod/cloth-config) and Mod Menu on the client for the in-game settings screen. A dedicated server needs neither, and clients without the mod can join.
 
 ![Screenshot of the player locator](screenshot1.png)
 
@@ -32,7 +32,7 @@ There are three ways to hide from the player locator:
 ## Configuration
 
 The config is available at `config/lumenlocator.toml`.
-You can also access the configuration screen with Mod Menu.
+You can also access the configuration screen with Mod Menu and Cloth Config. `/plp reload` (op) re-reads the file.
 
 Server parameters:
 
@@ -62,6 +62,8 @@ Server parameters:
   - `TEAM_COLOR`: Use the color of the player's team (or white)
   - `CUSTOM`: Allow every player to assign a color with the `/plp color` command
   - `CONSTANT`: Everyone has the same color from the `constantColor` option
+- `showWanderingTraders`: Show wandering traders in loaded chunks. Default: `true`
+- `wanderingTraderColor`: Their color. Default: `0x4DA6FF`
 - `constantColor`: Color used when `colorMode` is `CONSTANT`. Default: `0xFFFFFF` (white)
 - `allowVanillaLocatorBar`: Allow sending waypoint to vanilla players without the mod.  Default: `true`
 
@@ -70,7 +72,9 @@ Client parameters:
 - `visible`: Show the player locator. Default: `true`
 - `visibleEmpty`: Show the player locator even there are no players online and no markers in sight. Default: `false`
 - `acceptServerConfig`: Whether to override the client-side config with the server-side one. The server config will also be able set client parameters. Default: `true`
-- `fadeMarkers`: Fade markers of faraway players. Default: `true`
+- `alwaysVisibleInSpectator`: Show the locator in spectator mode without opening the spectator menu. Default: `false`
+- `fadeMarkers`: Fade markers of faraway players. Default: `false`
+- `shrinkMarkers`, `shrinkStart`, `shrinkEnd`: Draw farther markers smaller. Defaults: `true`, `70`, `500`
 - `fadeStart`: At what distance the markers start to fade. Default: `100`
 - `fadeEnd`: At what distance the markers stop fading and settle at `fadeEndOpacity`. Default: `1000`
 - `fadeEndOpacity`: The final opacity when/after `fadeEnd` is reached. Default: `0.3`

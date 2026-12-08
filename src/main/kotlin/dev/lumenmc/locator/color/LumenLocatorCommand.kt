@@ -17,8 +17,8 @@ import dev.lumenmc.locator.config.ConfigManager
 import dev.lumenmc.locator.config.ModConfig
 
 object LumenLocatorCommand {
-    private val WRONG_COLOR_MODE = SimpleCommandExceptionType(Component.translatable("commands.lumenlocator.color.wrong-color-mode"))
-    private val NON_SINGLE_PLAYER = SimpleCommandExceptionType(Component.translatable("commands.lumenlocator.color.non-single-player"))
+    private val WRONG_COLOR_MODE = SimpleCommandExceptionType(Messages.of("wrong-color-mode"))
+    private val NON_SINGLE_PLAYER = SimpleCommandExceptionType(Messages.of("non-single-player"))
 
     fun register() {
         CommandRegistrationCallback.EVENT.register(CommandRegistrationCallback { dispatcher, _, _ ->
@@ -26,11 +26,15 @@ object LumenLocatorCommand {
                 Commands.literal("plp")
                 .then(
                     Commands.literal("reload")
+                    .requires { it.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER) }
                     .executes { c ->
-                        c.source.sendSuccess({ Component.literal("Player Locator config reloaded") }, false)
-                        ConfigManager.reload(fromDisk = true)
-                        BarUpdater.fullResend(c.source.server)
-                        Command.SINGLE_SUCCESS
+                        if (ConfigManager.reload()) {
+                            c.source.sendSuccess({ Component.literal("LumenLocator config reloaded") }, false)
+                            Command.SINGLE_SUCCESS
+                        } else {
+                            c.source.sendFailure(Component.literal("lumenlocator.toml has errors, see the server log. Nothing changed."))
+                            0
+                        }
                     })
                 .then(
                     Commands.literal("random")
@@ -86,13 +90,13 @@ object LumenLocatorCommand {
         }
         c.source.sendSuccess(
             if (self) {
-                { Component.translatable(
-                    "commands.lumenlocator.color.self",
+                { Messages.of(
+                    "self",
                     formatColor(color)
                 ) }
             } else {
-                { Component.translatable(
-                    "commands.lumenlocator.color.other",
+                { Messages.of(
+                    "other",
                     Component.nullToEmpty(player.name),
                     formatColor(color)
                 ) }

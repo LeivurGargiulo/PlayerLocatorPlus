@@ -1,82 +1,77 @@
 package dev.lumenmc.locator.config
 
-import me.shedaniel.autoconfig.AutoConfig
-import me.shedaniel.autoconfig.ConfigHolder
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
-import net.minecraft.server.players.PlayerList
-import net.minecraft.world.InteractionResult
+import net.fabricmc.loader.api.FabricLoader
+import net.minecraft.server.MinecraftServer
 import dev.lumenmc.locator.BarUpdater
 import dev.lumenmc.locator.LumenLocator
 import dev.lumenmc.locator.network.ModConfigS2CPayload
+import java.nio.file.Path
 
 object ConfigManager {
-    private lateinit var config: ModConfig
+    /** The player's (or server's) own settings: what the settings screen edits and saves. */
+    lateinit var localConfig: ModConfig
+        private set
     /**
      * The server's settings while connected. They are kept apart from the config the settings screen edits and saves: swapping them
      * into the holder made the screen show and then write the server's values over the player's own file, so changes never stuck.
      */
     var configOverride: ModConfig? = null
 
-    private lateinit var configHolder: ConfigHolder<ModConfig>
+    private lateinit var path: Path
 
-    private var playerManager: PlayerList? = null
+    private var server: MinecraftServer? = null
 
     fun init() {
-        LegacyConfigMigration.migrate(me.shedaniel.autoconfig.util.Utils.getConfigFolder())
-        AutoConfig.register(ModConfig::class.java, ::KTomlConfigSerializer)
-        configHolder = AutoConfig.getConfigHolder(ModConfig::class.java)
-        config = configHolder.config
-        configHolder.registerSaveListener { _, modConfig ->
-            config = modConfig
-            reload()
-            InteractionResult.PASS
-        }
-        configHolder.registerLoadListener { _, modConfig ->
-            config = modConfig
-            reload()
-            InteractionResult.PASS
-        }
+        val dir = FabricLoader.getInstance().configDir
+        LegacyConfigMigration.migrate(dir)
+        path = dir.resolve("${LumenLocator.MOD_ID}.toml")
+        localConfig = ConfigFile.load(path) ?: ModConfig()
 
-        ServerTickEvents.END_SERVER_TICK.register(ServerTickEvents.EndTick { server ->
-            playerManager = server.playerList
-        })
+        ServerLifecycleEvents.SERVER_STARTED.register(ServerLifecycleEvents.ServerStarted { server = it })
+        ServerLifecycleEvents.SERVER_STOPPED.register(ServerLifecycleEvents.ServerStopped { server = null })
 
         ServerPlayConnectionEvents.JOIN.register(ServerPlayConnectionEvents.Join { handler, _, _ ->
-            if (!config.sendServerConfig) return@Join
-            ServerPlayNetworking.send(
-                handler.player,
-                ModConfigS2CPayload(config)
-            )
+            if (!localConfig.sendServerConfig) return@Join
+            sendConfig(handler.player)
         })
     }
 
-    fun reload(fromDisk: Boolean = false) {
-        if (fromDisk) {
-            configHolder.load()
-            config = configHolder.get()
+    private fun sendConfig(player: net.minecraft.server.level.ServerPlayer) {
+        if (ServerPlayNetworking.canSend(player, ModConfigS2CPayload.ID)) {
+            ServerPlayNetworking.send(player, ModConfigS2CPayload(localConfig))
         }
+    }
 
-        if (!config.sendServerConfig) {
+    /** Re-reads the file. A file with errors keeps the settings in use and returns false. */
+    fun reload(): Boolean {
+        localConfig = ConfigFile.load(path) ?: return false
+        apply()
+        return true
+    }
+
+    /** Called by the settings screen. */
+    fun save() {
+        localConfig.validate()
+        ConfigFile.save(path, localConfig)
+        apply()
+    }
+
+    /** The settings screen runs on the render thread, so anything touching the world is handed to the server thread. */
+    private fun apply() {
+        val server = server ?: return
+        server.execute {
+            if (localConfig.sendServerConfig) server.playerList.players.forEach { sendConfig(it) }
+            resendMarkers(server)
             LumenLocator.logger.info("server config reloaded")
-            resendMarkers()
-            return
         }
-        for (player in playerManager?.players ?: emptyList()) {
-            ServerPlayNetworking.send(player, ModConfigS2CPayload(config))
-        }
-        resendMarkers()
-
-        LumenLocator.logger.info("server config reloaded and resent to clients")
     }
 
     /** A changed max distance (or hiding rule) has to take effect now, not only for markers that change later. */
-    private fun resendMarkers() {
-        val players = playerManager?.players ?: return
-        for (player in players) {
-            BarUpdater.fullResend(player)
-        }
+    private fun resendMarkers(server: MinecraftServer) {
+        BarUpdater.fullResend(server)
     }
 
     /**
@@ -84,11 +79,11 @@ object ConfigManager {
      * limit used to be ignored whenever the server sent its config, so a limit set in the settings screen had no effect on a server.
      */
     fun effectiveMaxDistance(): Int {
-        val limits = listOfNotNull(getConfig().maxDistance, config.maxDistance).filter { it > 0 }
+        val limits = listOfNotNull(getConfig().maxDistance, localConfig.maxDistance).filter { it > 0 }
         return limits.minOrNull() ?: 0
     }
 
     fun getConfig(): ModConfig {
-        return configOverride?.takeIf { config.acceptServerConfig } ?: config
+        return configOverride?.takeIf { localConfig.acceptServerConfig } ?: localConfig
     }
 }

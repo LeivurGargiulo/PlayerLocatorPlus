@@ -61,5 +61,6 @@
   "commands.lumenlocator.color.other": "%s's marker color was changed to %s",
   "commands.lumenlocator.color.self": "Your marker color was changed to %s",
   "commands.lumenlocator.color.wrong-color-mode": "You must change the color mode config parameter to Custom to set a custom marker color",
-  "tag.item.lumenlocator.hiding_equipment": "LumenLocator hiding equipment"
+  "tag.item.lumenlocator.hiding_equipment": "LumenLocator hiding equipment",
+  "lumenlocator.config.needs_cloth": "Install Cloth Config to edit these settings in game, or edit config/lumenlocator.toml."
 }

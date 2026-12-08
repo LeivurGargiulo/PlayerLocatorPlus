@@ -18,7 +18,7 @@ object ColorUtils {
 
     // adapted from Android Open Source Project
     // under Apache 2.0
-    private fun hslToColor(h: Float, s: Float, l: Float): Int {
+    internal fun hslToColor(h: Float, s: Float, l: Float): Int {
         val c = ((1f - abs((2 * l - 1f).toDouble())) * s).toFloat()
         val m = l - 0.5f * c
         val x = (c * (1f - abs(((h / 60f % 2f) - 1f).toDouble()))).toFloat()
@@ -71,6 +71,6 @@ object ColorUtils {
         b = b.coerceIn(0, 255)
         g = g.coerceIn(0, 255)
 
-        return (r shl 16) or (g shl 9) or b
+        return (r shl 16) or (g shl 8) or b
     }
 }
