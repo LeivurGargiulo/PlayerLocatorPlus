@@ -19,6 +19,7 @@ import net.minecraft.world.level.GameType
 import org.joml.Vector2d
 import org.joml.Vector3f
 import sh.sit.plp.PlayerLocatorPlus.config
+import sh.sit.plp.config.ConfigManager
 import sh.sit.plp.config.ConfigManagerClient
 import sh.sit.plp.network.PlayerLocationsS2CPayload
 import sh.sit.plp.network.RelativePlayerLocation
@@ -173,6 +174,13 @@ object PlayerLocatorPlusClient : ClientModInitializer {
                 val projectedPosition = lastUpdatePosition
                     .add(Vec3(position.direction).scale(position.distance.toDouble()))
                 projectedPosition.subtract(player.getPosition(tickCounter.getGameTimeDeltaPartialTick(false)))
+            }
+
+            // the player's own "maximum distance" applies even when the server sends none (or a bigger one)
+            val maxDistance = ConfigManager.effectiveMaxDistance()
+            if (maxDistance != 0) {
+                val markerDistance = if (actualPosition != null) direction.length() else position.distance.toDouble()
+                if (markerDistance > maxDistance) continue
             }
 
             val direction2d = Vector2d(direction.x, direction.z)
@@ -406,7 +414,7 @@ object PlayerLocatorPlusClient : ClientModInitializer {
             // The "Maximum player distance" setting also has to hide vanilla locator waypoints, which the server
             // sends on its own at any range. Vanilla reports +infinity beyond 322 blocks, which is farther than any
             // limit up to that, and unknown for bigger limits (those keep the waypoint).
-            val maxDistance = config.maxDistance
+            val maxDistance = ConfigManager.effectiveMaxDistance()
             if (maxDistance != 0) {
                 val farAway = if (distance == Double.POSITIVE_INFINITY) maxDistance <= 322 else distance > maxDistance.toDouble() * maxDistance
                 if (farAway) return@forEachWaypoint

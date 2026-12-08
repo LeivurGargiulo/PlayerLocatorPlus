@@ -13,15 +13,11 @@ import sh.sit.plp.network.ModConfigS2CPayload
 
 object ConfigManager {
     private lateinit var config: ModConfig
+    /**
+     * The server's settings while connected. They are kept apart from the config the settings screen edits and saves: swapping them
+     * into the holder made the screen show and then write the server's values over the player's own file, so changes never stuck.
+     */
     var configOverride: ModConfig? = null
-        set(value) {
-            if (value != null) {
-                configHolder.config = value
-            } else {
-                configHolder.config = config
-            }
-            field = value
-        }
 
     private lateinit var configHolder: ConfigHolder<ModConfig>
 
@@ -80,6 +76,15 @@ object ConfigManager {
         for (player in players) {
             BarUpdater.fullResend(player)
         }
+    }
+
+    /**
+     * The distance limit that applies on the client: the stricter of the server's and the player's own (0 = no limit). The player's own
+     * limit used to be ignored whenever the server sent its config, so a limit set in the settings screen had no effect on a server.
+     */
+    fun effectiveMaxDistance(): Int {
+        val limits = listOfNotNull(getConfig().maxDistance, config.maxDistance).filter { it > 0 }
+        return limits.minOrNull() ?: 0
     }
 
     fun getConfig(): ModConfig {
