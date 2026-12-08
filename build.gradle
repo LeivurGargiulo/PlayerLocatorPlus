@@ -23,11 +23,11 @@ repositories {
 }
 
 loom {
-	accessWidenerPath = file("src/main/resources/player-locator-plus.accesswidener")
+	accessWidenerPath = file("src/main/resources/lumenlocator.accesswidener")
 	splitEnvironmentSourceSets()
 
 	mods {
-		"player-locator-plus" {
+		"lumenlocator" {
 			sourceSet sourceSets.main
 			sourceSet sourceSets.client
 		}
@@ -71,7 +71,13 @@ dependencies {
 	//       in the config. So we opt for a better library that actually implements the latest
 	//       version of the format.
 	implementation("com.akuleshov7:ktoml-core-jvm:0.7.1")
+
+	testImplementation(platform("org.junit:junit-bom:5.11.4"))
+	testImplementation("org.junit.jupiter:junit-jupiter")
+	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
+
+tasks.named("test") { useJUnitPlatform() }
 
 processResources {
 	inputs.property "version", project.version
@@ -89,9 +95,9 @@ tasks.withType(KotlinCompile).configureEach {
     compilerOptions.jvmTarget = JvmTarget.JVM_25
 }
 tasks.withType(ShadowJar).configureEach {
-    relocate("kotlin", "sh.sit.plp.kotlin_shaded")
-    relocate("kotlinx", "sh.sit.plp.kotlin_shadedx")
-    relocate("com.akuleshov7.ktoml", "sh.sit.plp.ktoml_shaded")
+    relocate("kotlin", "dev.lumenmc.locator.kotlin_shaded")
+    relocate("kotlinx", "dev.lumenmc.locator.kotlin_shadedx")
+    relocate("com.akuleshov7.ktoml", "dev.lumenmc.locator.ktoml_shaded")
 
     archiveClassifier = ""
     addMultiReleaseAttribute = false

@@ -1,4 +1,6 @@
-# Player Locator Plus
+# LumenLocator
+
+> **Renamed from Player Locator Plus** (2.5.0). Mod id is now `lumenlocator`, jar `lumenlocator-<version>.jar`, Java package `dev.lumenmc.locator`. Original author: sit / timas130, GPL-3.0-or-later (see `LICENSE`). Client and server must update together: network channel ids changed, so old and new versions ignore each other. The old `config/player-locator-plus.toml` is copied once to `config/lumenlocator.toml` on first start (the old file is kept); per-world custom marker colors keep working. The `/plp` command is unchanged. The datapack tag is now `lumenlocator:hiding_equipment` (was `player-locator-plus:hiding_equipment`).
 
 > **26.3 fork:** unofficial port of timas130's Player Locator Plus 2.4.0 to Minecraft 26.3 (branch `26.3`). Upstream: https://github.com/timas130/PlayerLocatorPlus. Report issues with this port here.
 
@@ -29,7 +31,7 @@ There are three ways to hide from the player locator:
 
 ## Configuration
 
-The config is available at `config/player-locator-plus.toml`.
+The config is available at `config/lumenlocator.toml`.
 You can also access the configuration screen with Mod Menu.
 
 Server parameters:
@@ -53,7 +55,7 @@ Server parameters:
 - `pumpkinHides`: Whether wearing a pumpkin (or any other `gaze_disguise_equipment`) hides
   players from the locator.
   Default: `true`
-- `mobHeadsHide`: Whether wearing a mob/player head hides players from the locator. The exact list can be edited with a datapack by changing `data/player-locator-plus/tags/item/hiding_equipment.json` (see default [here](https://github.com/timas130/PlayerLocatorPlus/blob/main/src/main/resources/data/player-locator-plus/tags/item/hiding_equipment.json)). Default: `true`
+- `mobHeadsHide`: Whether wearing a mob/player head hides players from the locator. The exact list can be edited with a datapack by changing `data/lumenlocator/tags/item/hiding_equipment.json` (see default [here](https://github.com/lumenmcsmp/PlayerLocatorPlus/blob/26.3/src/main/resources/data/lumenlocator/tags/item/hiding_equipment.json)). Default: `true`
 - `invisibilityHides`: Whether being invisible hides players from the locator. Default: `true`
 - `colorMode`: How to determine the color of the markers. Vanilla waypoints always override this setting. Available modes:
   - `UUID` (default): Assign a random color based on the UUID of the player.
