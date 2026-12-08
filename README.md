@@ -55,7 +55,7 @@ Server parameters:
 - `pumpkinHides`: Whether wearing a pumpkin (or any other `gaze_disguise_equipment`) hides
   players from the locator.
   Default: `true`
-- `mobHeadsHide`: Whether wearing a mob/player head hides players from the locator. The exact list can be edited with a datapack by changing `data/lumenlocator/tags/item/hiding_equipment.json` (see default [here](https://github.com/lumenmcsmp/PlayerLocatorPlus/blob/26.3/src/main/resources/data/lumenlocator/tags/item/hiding_equipment.json)). Default: `true`
+- `mobHeadsHide`: Whether wearing a mob/player head hides players from the locator. The exact list can be edited with a datapack by changing `data/lumenlocator/tags/item/hiding_equipment.json` (see default [here](https://github.com/lumenmcsmp/LumenLocator/blob/26.3/src/main/resources/data/lumenlocator/tags/item/hiding_equipment.json)). Default: `true`
 - `invisibilityHides`: Whether being invisible hides players from the locator. Default: `true`
 - `colorMode`: How to determine the color of the markers. Vanilla waypoints always override this setting. Available modes:
   - `UUID` (default): Assign a random color based on the UUID of the player.

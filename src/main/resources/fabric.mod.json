@@ -8,9 +8,9 @@
     "sit <me@sit.sh>"
   ],
   "contact": {
-    "homepage": "https://github.com/lumenmcsmp/PlayerLocatorPlus",
-    "sources": "https://github.com/lumenmcsmp/PlayerLocatorPlus",
-    "issues": "https://github.com/lumenmcsmp/PlayerLocatorPlus/issues"
+    "homepage": "https://github.com/lumenmcsmp/LumenLocator",
+    "sources": "https://github.com/lumenmcsmp/LumenLocator",
+    "issues": "https://github.com/lumenmcsmp/LumenLocator/issues"
   },
   "custom": {
     "modmenu": {
