@@ -20,6 +20,7 @@ class ModConfig {
     var pumpkinHides = true
     var mobHeadsHide = true
     var invisibilityHides = true
+    var hideBots = true
     var showWanderingTraders = true
     var visible = true
     var visibleEmpty = false

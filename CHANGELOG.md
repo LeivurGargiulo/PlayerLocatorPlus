@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.5.2
+- Carpet bots (fake players) no longer show on the locator bar: not on this mod's bar and not on the vanilla bar of clients without the mod. Detected by class name, so Carpet is not needed to build or run. New option `hideBots` (default on).
+
 ## 2.5.1
 - Privacy: joining (or reloading the config) no longer shows players who are sneaking, disguised, invisible or spectating.
 - `/plp reload` now needs op (level 2). A file with errors keeps the settings in use.

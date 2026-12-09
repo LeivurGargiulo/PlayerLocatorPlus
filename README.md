@@ -57,6 +57,7 @@ Server parameters:
   Default: `true`
 - `mobHeadsHide`: Whether wearing a mob/player head hides players from the locator. The exact list can be edited with a datapack by changing `data/lumenlocator/tags/item/hiding_equipment.json` (see default [here](https://github.com/lumenmcsmp/LumenLocator/blob/26.3/src/main/resources/data/lumenlocator/tags/item/hiding_equipment.json)). Default: `true`
 - `invisibilityHides`: Whether being invisible hides players from the locator. Default: `true`
+- `hideBots`: Fake players (Carpet bots and mods that copy them) never show on the bar, neither on this mod's bar nor on the vanilla bar of clients without the mod (needs `allowVanillaLocatorBar`). Default: `true`
 - `colorMode`: How to determine the color of the markers. Vanilla waypoints always override this setting. Available modes:
   - `UUID` (default): Assign a random color based on the UUID of the player.
   - `TEAM_COLOR`: Use the color of the player's team (or white)

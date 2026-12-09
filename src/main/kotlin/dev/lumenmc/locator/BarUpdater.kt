@@ -79,6 +79,7 @@ object BarUpdater {
 
         // Send the update packets:
         for (player in server.playerList.players) {
+            if (config.hideBots && BotFilter.isBot(player)) continue
             if (!ServerPlayNetworking.canSend(player, PlayerLocationsS2CPayload.ID)) continue
 
             val diff = MarkerDiff.between(
@@ -117,7 +118,8 @@ object BarUpdater {
                 (config.pumpkinHides && !LivingEntity.PLAYER_NOT_WEARING_DISGUISE_ITEM.test(it)) ||
                 (config.mobHeadsHide && it.getItemBySlot(EquipmentSlot.HEAD).`is`(LumenLocator.HIDING_EQUIPMENT_TAG)) ||
                 (config.invisibilityHides && it.hasEffect(MobEffects.INVISIBILITY)) ||
-                it.isSpectator
+                it.isSpectator ||
+                (config.hideBots && BotFilter.isBot(it))
             }
             .associate { it.uuid to Snapshot(it.position(), it.level(), calculateColor(it)) }
     }

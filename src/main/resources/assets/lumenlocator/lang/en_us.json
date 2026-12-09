@@ -17,6 +17,8 @@
   "text.autoconfig.lumenlocator.option.mobHeadsHide": "Mob and player heads hide",
   "text.autoconfig.lumenlocator.option.mobHeadsHide.@Tooltip": "You can edit the list of head equipment that hides from the locator bar by editing the lumenlocator:hiding_equipment tag in a datapack.",
   "text.autoconfig.lumenlocator.option.invisibilityHides": "Invisibility effect hides",
+  "text.autoconfig.lumenlocator.option.hideBots": "Hide bots",
+  "text.autoconfig.lumenlocator.option.hideBots.@Tooltip": "Fake players (Carpet bots) never show on the locator bar, including the vanilla bar for clients without the mod.",
   "text.autoconfig.lumenlocator.option.showWanderingTraders": "Show wandering traders",
   "text.autoconfig.lumenlocator.option.showWanderingTraders.@Tooltip": "Show wandering traders (in loaded chunks) on the locator bar.",
   "text.autoconfig.lumenlocator.category.style": "Style",

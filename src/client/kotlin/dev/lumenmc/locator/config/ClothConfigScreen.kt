@@ -55,6 +55,7 @@ object ClothConfigScreen {
             toggle("pumpkinHides", ModConfig::pumpkinHides)
             toggle("mobHeadsHide", ModConfig::mobHeadsHide)
             toggle("invisibilityHides", ModConfig::invisibilityHides)
+            toggle("hideBots", ModConfig::hideBots)
             toggle("showWanderingTraders", ModConfig::showWanderingTraders)
         }
         category("style").apply {

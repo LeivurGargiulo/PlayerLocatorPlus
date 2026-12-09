@@ -17,6 +17,8 @@
   "text.autoconfig.lumenlocator.option.mobHeadsHide": "Las cabezas de mobs y jugadores ocultan",
   "text.autoconfig.lumenlocator.option.mobHeadsHide.@Tooltip": "Podés cambiar qué se pone en la cabeza para ocultarte editando el tag lumenlocator:hiding_equipment con un datapack.",
   "text.autoconfig.lumenlocator.option.invisibilityHides": "El efecto de invisibilidad oculta",
+  "text.autoconfig.lumenlocator.option.hideBots": "Ocultar bots",
+  "text.autoconfig.lumenlocator.option.hideBots.@Tooltip": "Los jugadores falsos (bots de Carpet) nunca aparecen en la barra de localización, tampoco en la barra vanilla de los clientes sin el mod.",
   "text.autoconfig.lumenlocator.option.showWanderingTraders": "Mostrar vendedores ambulantes",
   "text.autoconfig.lumenlocator.option.showWanderingTraders.@Tooltip": "Muestra en la barra a los vendedores ambulantes (en chunks cargados).",
   "text.autoconfig.lumenlocator.category.style": "Estilo",
